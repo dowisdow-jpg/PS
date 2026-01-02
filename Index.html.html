@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>性格光譜評量表 | Personality Spectrum Assessment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2C3E50;
+            --secondary: #16A085;
+            --healthy: #27AE60;
+            --warning: #F39C12;
+            --alert: #E74C3C;
+            --bg: #ECF0F1;
+            --text: #34495E;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 30px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .filter-select {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1a252f;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #138871;
+        }
+
+        .btn-success {
+            background: var(--healthy);
+            color: white;
+        }
+
+        .progress-bar {
+            background: #ddd;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--secondary), var(--healthy));
+            height: 100%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .domain-section {
+            background: var(--white);
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .domain-header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .domain-header:hover {
+            background: #1a252f;
+        }
+
+        .domain-header h2 {
+            font-size: 1.3em;
+        }
+
+        .toggle-icon {
+            transition: transform 0.3s;
+        }
+
+        .toggle-icon.open {
+            transform: rotate(180deg);
+        }
+
+        .domain-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .domain-content.open {
+            max-height: 10000px;
+        }
+
+        .trait-item {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .trait-item:last-child {
+            border-bottom: none;
+        }
+
+        .trait-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .trait-name {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .trait-name h3 {
+            color: var(--primary);
+            font-size: 1.2em;
+            margin-bottom: 5px;
+        }
+
+        .trait-name .chinese {
+            color: var(--secondary);
+            font-weight: 500;
+        }
+
+        .spectrum-poles {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .pole-low {
+            color: var(--alert);
+            font-weight: 500;
+        }
+
+        .pole-high {
+            color: var(--healthy);
+            font-weight: 500;
+        }
+
+        .rating-container {
+            margin: 15px 0;
+        }
+
+        .rating-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .rating-option {
+            flex: 1;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .rating-option input[type="radio"] {
+            display: none;
+        }
+
+        .rating-label {
+            display: block;
+            padding: 12px 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95em;
+        }
+
+        .rating-label:hover {
+            border-color: var(--secondary);
+            background: rgba(22, 160, 133, 0.1);
+        }
+
+        .rating-option input:checked + .rating-label {
+            border-color: var(--secondary);
+            background: var(--secondary);
+            color: white;
+            font-weight: bold;
+        }
+
+        .rating-label.healthy {
+            background: rgba(39, 174, 96, 0.1);
+        }
+
+        .rating-option input:checked + .rating-label.healthy {
+            background: var(--healthy);
+            border-color: var(--healthy);
+        }
+
+        .level-description {
+            margin-top: 10px;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-left: 4px solid var(--secondary);
+            border-radius: 4px;
+            font-size: 0.95em;
+            min-height: 60px;
+        }
+
+        .healthy-range-indicator {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: var(--healthy);
+            font-weight: 500;
+        }
+
+        .summary-panel {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card.healthy {
+            background: rgba(39, 174, 96, 0.1);
+            border: 2px solid var(--healthy);
+        }
+
+        .stat-card.warning {
+            background: rgba(243, 156, 18, 0.1);
+            border: 2px solid var(--warning);
+        }
+
+        .stat-card.alert {
+            background: rgba(231, 76, 60, 0.1);
+            border: 2px solid var(--alert);
+        }
+
+        .stat-number {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            color: var(--text);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.5em;
+            }
+
+            .controls-row {
+                flex-direction: column;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .rating-options {
+                flex-direction: column;
+            }
+
+            .rating-option {
+                width: 100%;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🌟 性格光譜評量表</h1>
+            <h1>Personality Spectrum Assessment Tool</h1>
+            <p>每日自我審視，全面了解性格特質 | Daily Self-Reflection for Comprehensive Character Assessment</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="controls">
+            <div class="controls-row">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜尋特質 Search traits...">
+                </div>
+                <select id="domainFilter" class="filter-select">
+                    <option value="">所有領域 All Domains</option>
+                </select>
+                <button class="btn btn-primary" onclick="toggleAll()">展開/收起全部</button>
+                <button class="btn btn-secondary" onclick="saveAssessment()">💾 儲存評估</button>
+                <button class="btn btn-success" onclick="exportCSV()">📊 匯出CSV</button>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar">0%</div>
+            </div>
+        </div>
+
+        <div class="summary-panel" id="summaryPanel">
+            <h2>📈 評估摘要 Assessment Summary</h2>
+            <div class="summary-stats">
+                <div class="stat-card healthy">
+                    <div class="stat-number" id="healthyCount">0</div>
+                    <div class="stat-label">健康範圍<br>Healthy Range</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-number" id="cautionCount">0</div>
+                    <div class="stat-label">注意範圍<br>Caution</div>
+                </div>
+                <div class="stat-card alert">
+                    <div class="stat-number" id="alertCount">0</div>
+                    <div class="stat-label">需改善<br>Needs Work</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="assessmentContainer"></div>
+    </div>
+
+    <script>
+        // Embedded data
+        const SPECTRUMS_DATA = [
+  {
+    "domain": "Honesty-Humility 誠實-謙遜",
+    "trait_en": "Sincerity",
+    "trait_zh": "真誠",
+    "pole_low": "Manipulative",
+    "pole_high": "Genuine",
+    "levels": 7,
+    "descriptions": [
+      "Highly manipulative; frequently flatters and deceives others for personal gain",
+      "Often uses insincere tactics to influence others",
+      "Occasionally resorts to flattery or deception when convenient",
+      "Generally genuine with occasional lapses in authenticity",
+      "Mostly authentic in interactions; rarely manipulates",
+      "Consistently genuine and straightforward with others",
+      "Completely authentic; never manipulates or deceives"
+    ],
+    "healthy_range": "5-6"
+  },
+  {
+    "domain": "Honesty-Humility 誠實-謙遜",
+    "trait_en": "Fairness",
+    "trait_zh": "公平",
+    "pole_low": "Exploitative",
+    "pole_high": "Fair",
+    "levels": 7,
+    "descriptions": [
+      "Regularly engages in cheating, stealing, or fraud",
+      "Willing to bend rules significantly for personal advantage",
+      "Sometimes takes unfair advantage when opportunity arises",
+      "Generally fair but may rationalize minor ethical compromises",
+      "Consistently fair; rarely takes unfair advantage",
+      "Highly principled; avoids any exploitation",
+      "Unwavering commitment to fairness and justice"
+    ],
+    "healthy_range": "5-6"
+  },
+  {
+    "domain": "Honesty-Humility 誠實-謙遜",
+    "trait_en": "Greed Avoidance",
+    "trait_zh": "避免貪婪",
+    "pole_low": "Materialistic",
+    "pole_high": "Content",
+    "levels": 7,
+    "descriptions": [
+      "Obsessed with wealth, luxury, and status symbols",
+      "Strongly motivated by material gain and prestige",
+      "Moderately focused on accumulating wealth and status",
+      "Balanced interest in material comfort without obsession",
+      "Modest material desires; values other things more",
+      "Little interest in luxury or status displays",
+      "Completely indifferent to material wealth and status"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Honesty-Humility 誠實-謙遜",
+    "trait_en": "Modesty",
+    "trait_zh": "謙虛",
+    "pole_low": "Arrogant",
+    "pole_high": "Humble",
+    "levels": 7,
+    "descriptions": [
+      "Extremely arrogant; demands special treatment constantly",
+      "Views self as superior; expects privileges",
+      "Sometimes acts entitled or pretentious",
+      "Balanced self-view; neither arrogant nor self-deprecating",
+      "Modest; sees self as ordinary without false humility",
+      "Very humble; no sense of entitlement",
+      "Extremely humble; actively avoids any special recognition"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Emotionality 情緒性",
+    "trait_en": "Fearfulness",
+    "trait_zh": "恐懼感",
+    "pole_low": "Fearless",
+    "pole_high": "Cautious",
+    "levels": 7,
+    "descriptions": [
+      "Recklessly fearless; takes dangerous risks without consideration",
+      "Very low fear; often unaware of real dangers",
+      "Somewhat fearless; takes significant physical risks",
+      "Balanced caution; appropriate fear responses",
+      "Moderately cautious; avoids unnecessary risks",
+      "Very cautious; strongly motivated to avoid harm",
+      "Extremely fearful; paralyzed by fear of physical danger"
+    ],
+    "healthy_range": "3-5"
+  },
+  {
+    "domain": "Emotionality 情緒性",
+    "trait_en": "Anxiety",
+    "trait_zh": "焦慮",
+    "pole_low": "Calm",
+    "pole_high": "Worried",
+    "levels": 7,
+    "descriptions": [
+      "Never worried; dangerously unconcerned even in serious situations",
+      "Rarely stressed; may underestimate problems",
+      "Generally relaxed with occasional mild stress",
+      "Balanced stress response; worry when appropriate",
+      "Somewhat prone to worry; concerned about many things",
+      "Frequently anxious; worries about most matters",
+      "Chronically anxious; overwhelmed by minor concerns"
+    ],
+    "healthy_range": "3-5"
+  },
+  {
+    "domain": "Emotionality 情緒性",
+    "trait_en": "Dependence",
+    "trait_zh": "依賴性",
+    "pole_low": "Independent",
+    "pole_high": "Needs Support",
+    "levels": 7,
+    "descriptions": [
+      "Completely self-reliant; refuses help even when needed",
+      "Very independent; rarely seeks emotional support",
+      "Mostly self-sufficient; occasionally seeks support",
+      "Balanced; seeks support when genuinely needed",
+      "Frequently seeks emotional support and encouragement",
+      "Strongly dependent on others for emotional needs",
+      "Unable to function without constant emotional support"
+    ],
+    "healthy_range": "3-5"
+  },
+  {
+    "domain": "Emotionality 情緒性",
+    "trait_en": "Sentimentality",
+    "trait_zh": "感性",
+    "pole_low": "Detached",
+    "pole_high": "Empathic",
+    "levels": 7,
+    "descriptions": [
+      "Completely emotionally detached; no empathy for others",
+      "Very low emotional bonds; rarely moved by others' feelings",
+      "Somewhat emotionally reserved; limited empathy",
+      "Moderate emotional connections; appropriate empathy",
+      "Strong emotional bonds; highly empathic",
+      "Very sentimental; deeply moved by others' emotions",
+      "Extremely sentimental; overwhelmed by emotional connections"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Extraversion 外向性",
+    "trait_en": "Social Self-Esteem",
+    "trait_zh": "社交自尊",
+    "pole_low": "Low Self-Worth",
+    "pole_high": "Confident",
+    "levels": 7,
+    "descriptions": [
+      "Severe self-loathing; feels completely worthless",
+      "Very low self-regard; sees self as unlikeable",
+      "Below-average self-esteem; doubts own worth",
+      "Balanced self-view; generally satisfied with self",
+      "Good self-esteem; sees own likeable qualities",
+      "High self-regard; confident in social worth",
+      "Exceptional self-confidence; may border on narcissism"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Extraversion 外向性",
+    "trait_en": "Social Boldness",
+    "trait_zh": "社交大膽",
+    "pole_low": "Shy",
+    "pole_high": "Bold",
+    "levels": 7,
+    "descriptions": [
+      "Extremely shy; paralyzed in social situations",
+      "Very shy; avoids speaking up or leadership",
+      "Somewhat shy; uncomfortable in spotlight",
+      "Moderately comfortable in various social contexts",
+      "Socially confident; willing to speak up",
+      "Very bold; comfortable leading and approaching strangers",
+      "Extremely bold; dominates social situations"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Extraversion 外向性",
+    "trait_en": "Sociability",
+    "trait_zh": "社交性",
+    "pole_low": "Solitary",
+    "pole_high": "Gregarious",
+    "levels": 7,
+    "descriptions": [
+      "Complete social isolation preference; avoids all interaction",
+      "Strongly prefers solitude; minimal social contact",
+      "Enjoys alone time more than socializing",
+      "Balanced need for social interaction and solitude",
+      "Enjoys frequent social interaction",
+      "Strongly prefers social activities; loves parties",
+      "Cannot tolerate being alone; constant social needs"
+    ],
+    "healthy_range": "3-6"
+  },
+  {
+    "domain": "Extraversion 外向性",
+    "trait_en": "Liveliness",
+    "trait_zh": "活力",
+    "pole_low": "Low Energy",
+    "pole_high": "Energetic",
+    "levels": 7,
+    "descriptions": [
+      "Chronically lethargic; no enthusiasm or energy",
+      "Low energy; rarely feels cheerful or dynamic",
+      "Below-average energy; occasional cheerfulness",
+      "Moderate energy levels; balanced optimism",
+      "Good energy; frequently cheerful and optimistic",
+      "High energy; consistently enthusiastic",
+      "Hyperactive; overwhelming energy and enthusiasm"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Agreeableness 親和性",
+    "trait_en": "Forgivingness",
+    "trait_zh": "寬恕",
+    "pole_low": "Vengeful",
+    "pole_high": "Forgiving",
+    "levels": 7,
+    "descriptions": [
+      "Never forgives; seeks revenge for all wrongs",
+      "Holds strong grudges; very slow to forgive",
+      "Sometimes holds grudges; difficult to rebuild trust",
+      "Balanced; can forgive with time and effort",
+      "Generally forgiving; willing to trust again",
+      "Highly forgiving; quickly rebuilds relationships",
+      "Forgives everything immediately; may enable bad behavior"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Agreeableness 親和性",
+    "trait_en": "Gentleness",
+    "trait_zh": "溫和",
+    "pole_low": "Critical",
+    "pole_high": "Lenient",
+    "levels": 7,
+    "descriptions": [
+      "Extremely critical and harsh; constantly judges others",
+      "Very critical; frequently finds fault",
+      "Somewhat critical; judges others readily",
+      "Balanced judgment; fair evaluation of others",
+      "Generally lenient; gives benefit of doubt",
+      "Very gentle; reluctant to judge harshly",
+      "Excessively lenient; never judges anyone"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Agreeableness 親和性",
+    "trait_en": "Flexibility",
+    "trait_zh": "靈活性",
+    "pole_low": "Stubborn",
+    "pole_high": "Accommodating",
+    "levels": 7,
+    "descriptions": [
+      "Extremely stubborn; never compromises",
+      "Very stubborn; argues frequently",
+      "Somewhat inflexible; resists compromise",
+      "Balanced; compromises appropriately",
+      "Generally flexible; willing to accommodate",
+      "Very accommodating; rarely argues",
+      "Excessively accommodating; no boundaries"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Agreeableness 親和性",
+    "trait_en": "Patience",
+    "trait_zh": "耐心",
+    "pole_low": "Irritable",
+    "pole_high": "Patient",
+    "levels": 7,
+    "descriptions": [
+      "Explosive temper; constantly angry",
+      "Very irritable; loses temper frequently",
+      "Somewhat impatient; angered fairly easily",
+      "Moderate patience; normal anger threshold",
+      "Generally patient; slow to anger",
+      "Very patient; rarely loses temper",
+      "Never shows anger; may suppress emotions unhealthily"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Conscientiousness 盡責性",
+    "trait_en": "Organization",
+    "trait_zh": "組織",
+    "pole_low": "Disorganized",
+    "pole_high": "Organized",
+    "levels": 7,
+    "descriptions": [
+      "Extremely chaotic; complete disorder in all areas",
+      "Very disorganized; consistently sloppy",
+      "Somewhat disorganized; struggles with structure",
+      "Moderately organized; functional systems",
+      "Well-organized; maintains order consistently",
+      "Highly organized; everything has a place",
+      "Obsessively organized; rigidly structured"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Conscientiousness 盡責性",
+    "trait_en": "Diligence",
+    "trait_zh": "勤奮",
+    "pole_low": "Lazy",
+    "pole_high": "Hardworking",
+    "levels": 7,
+    "descriptions": [
+      "Completely lazy; avoids all work",
+      "Very lazy; minimal effort on tasks",
+      "Somewhat lazy; works when necessary",
+      "Balanced work ethic; appropriate effort",
+      "Hardworking; consistently diligent",
+      "Very hardworking; disciplined effort",
+      "Workaholic; cannot stop working"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Conscientiousness 盡責性",
+    "trait_en": "Perfectionism",
+    "trait_zh": "完美主義",
+    "pole_low": "Careless",
+    "pole_high": "Perfectionist",
+    "levels": 7,
+    "descriptions": [
+      "Completely careless; many errors accepted",
+      "Very careless; neglects details",
+      "Somewhat careless; tolerates mistakes",
+      "Balanced standards; checks for major errors",
+      "Detail-oriented; strives for accuracy",
+      "Very thorough; checks carefully for mistakes",
+      "Paralyzing perfectionism; never satisfied"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Conscientiousness 盡責性",
+    "trait_en": "Prudence",
+    "trait_zh": "謹慎",
+    "pole_low": "Impulsive",
+    "pole_high": "Deliberate",
+    "levels": 7,
+    "descriptions": [
+      "Extremely impulsive; acts without any thought",
+      "Very impulsive; rarely thinks before acting",
+      "Somewhat impulsive; makes hasty decisions",
+      "Balanced; thinks through important decisions",
+      "Generally prudent; deliberates carefully",
+      "Very deliberate; thinks through all decisions",
+      "Paralyzed by deliberation; cannot make decisions"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Openness to Experience 開放性",
+    "trait_en": "Aesthetic Appreciation",
+    "trait_zh": "美學欣賞",
+    "pole_low": "Unappreciative",
+    "pole_high": "Artistic",
+    "levels": 7,
+    "descriptions": [
+      "No interest in art or beauty; completely unimpressed",
+      "Very low appreciation; rarely notices beauty",
+      "Limited appreciation; prefers functional over beautiful",
+      "Moderate appreciation; enjoys some art and nature",
+      "Strong appreciation; regularly moved by beauty",
+      "Deep appreciation; highly sensitive to aesthetics",
+      "Overwhelmed by beauty; overly absorbed in aesthetics"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Openness to Experience 開放性",
+    "trait_en": "Inquisitiveness",
+    "trait_zh": "好奇心",
+    "pole_low": "Incurious",
+    "pole_high": "Curious",
+    "levels": 7,
+    "descriptions": [
+      "No intellectual curiosity; completely uninterested",
+      "Very low curiosity; limited interests",
+      "Somewhat incurious; prefers familiar knowledge",
+      "Moderate curiosity; explores some new ideas",
+      "Curious; actively seeks new knowledge",
+      "Highly inquisitive; constantly exploring",
+      "Insatiably curious; distracted by endless interests"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Openness to Experience 開放性",
+    "trait_en": "Creativity",
+    "trait_zh": "創造力",
+    "pole_low": "Conventional",
+    "pole_high": "Innovative",
+    "levels": 7,
+    "descriptions": [
+      "Completely conventional; no original thought",
+      "Very conventional; follows established methods",
+      "Somewhat conventional; limited creativity",
+      "Moderate creativity; occasional innovation",
+      "Creative; regularly generates new ideas",
+      "Highly creative; innovative problem-solver",
+      "Excessively unconventional; impractical ideas"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Openness to Experience 開放性",
+    "trait_en": "Unconventionality",
+    "trait_zh": "非傳統性",
+    "pole_low": "Traditional",
+    "pole_high": "Radical",
+    "levels": 7,
+    "descriptions": [
+      "Extremely traditional; rejects all unconventional ideas",
+      "Very traditional; uncomfortable with radical ideas",
+      "Somewhat traditional; prefers conventional views",
+      "Balanced; open to some unconventional ideas",
+      "Unconventional; attracted to radical ideas",
+      "Very unconventional; embraces radical thinking",
+      "Extremely radical; rejects all conventional wisdom"
+    ],
+    "healthy_range": "3-5"
+  },
+  {
+    "domain": "Emotional Stability 情緒穩定性",
+    "trait_en": "Stress Tolerance",
+    "trait_zh": "壓力耐受",
+    "pole_low": "Vulnerable",
+    "pole_high": "Resilient",
+    "levels": 7,
+    "descriptions": [
+      "Completely overwhelmed by any stress; constant crisis",
+      "Very vulnerable; struggles with minor stressors",
+      "Somewhat vulnerable; stress affects functioning",
+      "Moderate resilience; handles normal stress",
+      "Resilient; recovers well from setbacks",
+      "Highly resilient; thrives under pressure",
+      "Stress-immune; may ignore warning signs"
+    ],
+    "healthy_range": "4-6"
+  },
+  {
+    "domain": "Emotional Stability 情緒穩定性",
+    "trait_en": "Emotional Volatility",
+    "trait_zh": "情緒波動",
+    "pole_low": "Stable",
+    "pole_high": "Volatile",
+    "levels": 7,
+    "descriptions": [
+      "Emotionally flat; no emotional variation",
+      "Very stable; minimal mood changes",
+      "Stable moods; predictable emotional state",
+      "Normal emotional range; appropriate reactions",
+      "Somewhat variable; moods shift fairly easily",
+      "Volatile moods; frequent emotional swings",
+      "Extremely volatile; unpredictable emotional chaos"
+    ],
+    "healthy_range": "3-5"
+  },
+  {
+    "domain": "Wisdom & Knowledge 智慧與知識",
+    "trait_en": "Creativity",
+    "trait_zh": "創造力",
+    "pole_low": "Uncreative",
+    "pole_high": "Highly Creative",
+    "levels": 5,
+    "descriptions": [
+      "Never generates original ideas; relies entirely on others",
+      "Rarely creative; follows established patterns",
+      "Moderately creative; occasional new approaches",
+      "Creative; regularly finds novel solutions",
+      "Exceptionally creative; constantly innovates"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Wisdom & Knowledge 智慧與知識",
+    "trait_en": "Curiosity",
+    "trait_zh": "好奇心",
+    "pole_low": "Incurious",
+    "pole_high": "Inquisitive",
+    "levels": 5,
+    "descriptions": [
+      "No interest in learning; closed to new experiences",
+      "Limited curiosity; stays within comfort zone",
+      "Moderately curious; explores some interests",
+      "Curious; actively seeks new knowledge",
+      "Insatiably curious; constant exploration"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Wisdom & Knowledge 智慧與知識",
+    "trait_en": "Judgment",
+    "trait_zh": "判斷力",
+    "pole_low": "Poor Judgment",
+    "pole_high": "Wise",
+    "levels": 5,
+    "descriptions": [
+      "Consistently poor decisions; no critical thinking",
+      "Often misjudges situations; limited analysis",
+      "Adequate judgment; thinks through options",
+      "Good judgment; weighs evidence carefully",
+      "Exceptional wisdom; outstanding discernment"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Wisdom & Knowledge 智慧與知識",
+    "trait_en": "Love of Learning",
+    "trait_zh": "學習熱愛",
+    "pole_low": "Learning-Averse",
+    "pole_high": "Learning-Eager",
+    "levels": 5,
+    "descriptions": [
+      "Resists all learning; avoids new knowledge",
+      "Little interest in learning; learns only when forced",
+      "Moderate interest; learns when necessary",
+      "Loves learning; seeks growth opportunities",
+      "Passionate learner; constantly acquiring knowledge"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Wisdom & Knowledge 智慧與知識",
+    "trait_en": "Perspective",
+    "trait_zh": "視角",
+    "pole_low": "Narrow-Minded",
+    "pole_high": "Wise",
+    "levels": 5,
+    "descriptions": [
+      "Completely narrow view; cannot see other perspectives",
+      "Limited perspective; struggles with big picture",
+      "Adequate perspective; can see multiple viewpoints",
+      "Broad perspective; provides wise counsel",
+      "Exceptional wisdom; profound understanding"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Courage 勇氣",
+    "trait_en": "Bravery",
+    "trait_zh": "勇敢",
+    "pole_low": "Cowardly",
+    "pole_high": "Courageous",
+    "levels": 5,
+    "descriptions": [
+      "Completely cowardly; avoids all challenges",
+      "Often fearful; backs down from difficulties",
+      "Moderate courage; faces some challenges",
+      "Brave; confronts fears and threats",
+      "Exceptionally courageous; fearless in adversity"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Courage 勇氣",
+    "trait_en": "Perseverance",
+    "trait_zh": "毅力",
+    "pole_low": "Gives Up Easily",
+    "pole_high": "Persistent",
+    "levels": 5,
+    "descriptions": [
+      "Quits immediately when challenged",
+      "Gives up easily; low persistence",
+      "Moderate perseverance; completes most tasks",
+      "Highly persistent; finishes what is started",
+      "Unwavering persistence; never gives up"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Courage 勇氣",
+    "trait_en": "Honesty/Authenticity",
+    "trait_zh": "誠實/真實",
+    "pole_low": "Dishonest",
+    "pole_high": "Authentic",
+    "levels": 5,
+    "descriptions": [
+      "Chronically dishonest; lives a false life",
+      "Often dishonest; frequent pretense",
+      "Generally honest; occasional inauthenticity",
+      "Authentic; true to self and others",
+      "Completely genuine; total integrity"
+    ],
+    "healthy_range": "4-5"
+  },
+  {
+    "domain": "Courage 勇氣",
+    "trait_en": "Zest",
+    "trait_zh": "熱情",
+    "pole_low": "Apathetic",
+    "pole_high": "Enthusiastic",
+    "levels": 5,
+    "descriptions": [
+      "Completely apathetic; no enthusiasm for life",
+      "Low energy; rarely excited",
+      "Moderate energy; engaged in some activities",
+      "Enthusiastic; approaches life with energy",
+      "Boundless zest; exuberant passion for life"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Humanity 人性",
+    "trait_en": "Love/Capacity for Intimacy",
+    "trait_zh": "愛/親密能力",
+    "pole_low": "Emotionally Distant",
+    "pole_high": "Loving",
+    "levels": 5,
+    "descriptions": [
+      "Unable to form intimate bonds; completely isolated",
+      "Struggles with closeness; superficial relationships",
+      "Moderate capacity; some close relationships",
+      "Warm and loving; values close relationships",
+      "Exceptional capacity for love and intimacy"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Humanity 人性",
+    "trait_en": "Kindness",
+    "trait_zh": "善良",
+    "pole_low": "Cruel",
+    "pole_high": "Compassionate",
+    "levels": 5,
+    "descriptions": [
+      "Cruel and callous; deliberately harms others",
+      "Unkind; indifferent to others' suffering",
+      "Occasionally kind; inconsistent compassion",
+      "Kind and generous; helps others regularly",
+      "Exceptionally compassionate; devoted to helping"
+    ],
+    "healthy_range": "4-5"
+  },
+  {
+    "domain": "Humanity 人性",
+    "trait_en": "Social Intelligence",
+    "trait_zh": "社交智慧",
+    "pole_low": "Socially Inept",
+    "pole_high": "Socially Savvy",
+    "levels": 5,
+    "descriptions": [
+      "No awareness of social dynamics; constantly misreads situations",
+      "Poor social understanding; frequent social mistakes",
+      "Adequate social awareness; navigates most situations",
+      "Socially intelligent; understands people well",
+      "Exceptional social insight; reads people effortlessly"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Justice 正義",
+    "trait_en": "Teamwork/Citizenship",
+    "trait_zh": "團隊合作/公民精神",
+    "pole_low": "Self-Serving",
+    "pole_high": "Team-Oriented",
+    "levels": 5,
+    "descriptions": [
+      "Completely self-serving; undermines group",
+      "Poor team player; prioritizes self over group",
+      "Adequate team member; contributes when needed",
+      "Strong team player; loyal and collaborative",
+      "Exceptional citizenship; devoted to group welfare"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Justice 正義",
+    "trait_en": "Fairness",
+    "trait_zh": "公平正義",
+    "pole_low": "Biased/Unjust",
+    "pole_high": "Fair",
+    "levels": 5,
+    "descriptions": [
+      "Extremely biased; treats people unjustly",
+      "Often unfair; shows favoritism",
+      "Generally fair; occasional bias",
+      "Fair and just; treats all equally",
+      "Exceptionally fair; champions justice"
+    ],
+    "healthy_range": "4-5"
+  },
+  {
+    "domain": "Justice 正義",
+    "trait_en": "Leadership",
+    "trait_zh": "領導力",
+    "pole_low": "Cannot Lead",
+    "pole_high": "Natural Leader",
+    "levels": 5,
+    "descriptions": [
+      "Unable to lead; creates chaos when in charge",
+      "Poor leader; struggles to organize others",
+      "Adequate leader; can lead when necessary",
+      "Good leader; inspires and organizes effectively",
+      "Exceptional leader; transforms groups"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Temperance 節制",
+    "trait_en": "Forgiveness",
+    "trait_zh": "寬恕",
+    "pole_low": "Unforgiving",
+    "pole_high": "Merciful",
+    "levels": 5,
+    "descriptions": [
+      "Never forgives; seeks revenge",
+      "Rarely forgives; holds long grudges",
+      "Conditionally forgiving; needs time",
+      "Forgiving; lets go of resentment",
+      "Completely merciful; forgives all immediately"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Temperance 節制",
+    "trait_en": "Humility/Modesty",
+    "trait_zh": "謙遜",
+    "pole_low": "Arrogant",
+    "pole_high": "Humble",
+    "levels": 5,
+    "descriptions": [
+      "Extremely arrogant; narcissistic",
+      "Arrogant; inflated self-view",
+      "Balanced self-assessment",
+      "Humble; modest about achievements",
+      "Exceptionally humble; self-effacing"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Temperance 節制",
+    "trait_en": "Prudence/Caution",
+    "trait_zh": "謹慎",
+    "pole_low": "Reckless",
+    "pole_high": "Prudent",
+    "levels": 5,
+    "descriptions": [
+      "Extremely reckless; never considers consequences",
+      "Often impulsive; poor planning",
+      "Moderately careful; some planning",
+      "Prudent; thinks before acting",
+      "Extremely cautious; very deliberate"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Temperance 節制",
+    "trait_en": "Self-Regulation",
+    "trait_zh": "自我調節",
+    "pole_low": "Impulsive",
+    "pole_high": "Self-Controlled",
+    "levels": 5,
+    "descriptions": [
+      "No self-control; completely impulsive",
+      "Poor self-regulation; acts on impulses",
+      "Moderate self-control; manages most urges",
+      "Good self-regulation; disciplined",
+      "Exceptional self-control; master of impulses"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Transcendence 超越性",
+    "trait_en": "Appreciation of Beauty/Excellence",
+    "trait_zh": "美與卓越欣賞",
+    "pole_low": "Unappreciative",
+    "pole_high": "Appreciative",
+    "levels": 5,
+    "descriptions": [
+      "No appreciation for beauty or excellence",
+      "Rarely notices beauty or quality",
+      "Moderate appreciation; notices some beauty",
+      "Strong appreciation; moved by beauty",
+      "Profound appreciation; awestruck by excellence"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Transcendence 超越性",
+    "trait_en": "Gratitude",
+    "trait_zh": "感恩",
+    "pole_low": "Ungrateful",
+    "pole_high": "Grateful",
+    "levels": 5,
+    "descriptions": [
+      "Never grateful; takes everything for granted",
+      "Rarely appreciative; entitled attitude",
+      "Occasionally grateful; acknowledges some blessings",
+      "Grateful; regularly appreciates good things",
+      "Profoundly grateful; thankful for everything"
+    ],
+    "healthy_range": "4-5"
+  },
+  {
+    "domain": "Transcendence 超越性",
+    "trait_en": "Hope/Optimism",
+    "trait_zh": "希望/樂觀",
+    "pole_low": "Pessimistic",
+    "pole_high": "Optimistic",
+    "levels": 5,
+    "descriptions": [
+      "Completely pessimistic; expects worst always",
+      "Generally pessimistic; negative outlook",
+      "Balanced; realistic expectations",
+      "Hopeful and optimistic; positive outlook",
+      "Extremely optimistic; unwavering hope"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Transcendence 超越性",
+    "trait_en": "Humor/Playfulness",
+    "trait_zh": "幽默/趣味",
+    "pole_low": "Humorless",
+    "pole_high": "Playful",
+    "levels": 5,
+    "descriptions": [
+      "Completely serious; no sense of humor",
+      "Rarely playful; takes everything seriously",
+      "Moderate humor; can be playful sometimes",
+      "Good sense of humor; brings levity",
+      "Exceptional humor; makes everything fun"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Transcendence 超越性",
+    "trait_en": "Spirituality/Purpose",
+    "trait_zh": "靈性/目的",
+    "pole_low": "Purposeless",
+    "pole_high": "Purposeful",
+    "levels": 5,
+    "descriptions": [
+      "No sense of purpose or meaning",
+      "Weak sense of purpose; feels lost",
+      "Moderate sense of meaning; some direction",
+      "Strong sense of purpose; connected to meaning",
+      "Profound spiritual connection; clear life purpose"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Emotional Intelligence 情緒智能",
+    "trait_en": "Self-Awareness",
+    "trait_zh": "自我覺察",
+    "pole_low": "Unaware",
+    "pole_high": "Self-Aware",
+    "levels": 5,
+    "descriptions": [
+      "No awareness of own emotions or impact",
+      "Limited self-awareness; often confused about feelings",
+      "Moderate self-awareness; knows main emotions",
+      "Strong self-awareness; understands self well",
+      "Exceptional self-knowledge; deep insight"
+    ],
+    "healthy_range": "4-5"
+  },
+  {
+    "domain": "Emotional Intelligence 情緒智能",
+    "trait_en": "Empathy",
+    "trait_zh": "同理心",
+    "pole_low": "Callous",
+    "pole_high": "Empathic",
+    "levels": 5,
+    "descriptions": [
+      "No empathy; cannot understand others' feelings",
+      "Limited empathy; struggles to relate",
+      "Moderate empathy; understands obvious emotions",
+      "Empathic; deeply understands others",
+      "Exceptional empathy; feels others' emotions"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Emotional Intelligence 情緒智能",
+    "trait_en": "Emotion Regulation",
+    "trait_zh": "情緒調節",
+    "pole_low": "Dysregulated",
+    "pole_high": "Regulated",
+    "levels": 5,
+    "descriptions": [
+      "Cannot regulate emotions; constant emotional chaos",
+      "Poor regulation; emotions control behavior",
+      "Moderate regulation; manages most emotions",
+      "Good regulation; controls emotional responses",
+      "Exceptional regulation; complete emotional mastery"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Emotional Intelligence 情緒智能",
+    "trait_en": "Motivation",
+    "trait_zh": "動機",
+    "pole_low": "Unmotivated",
+    "pole_high": "Driven",
+    "levels": 5,
+    "descriptions": [
+      "Completely unmotivated; no drive or goals",
+      "Low motivation; rarely pursues goals",
+      "Moderate motivation; pursues some goals",
+      "Highly motivated; driven to achieve",
+      "Exceptionally driven; relentless pursuit"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Interpersonal Skills 人際技能",
+    "trait_en": "Communication",
+    "trait_zh": "溝通",
+    "pole_low": "Poor Communicator",
+    "pole_high": "Excellent Communicator",
+    "levels": 5,
+    "descriptions": [
+      "Cannot communicate effectively; constant misunderstanding",
+      "Poor communication; unclear and confusing",
+      "Adequate communication; gets message across",
+      "Good communicator; clear and effective",
+      "Exceptional communicator; articulate and persuasive"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Interpersonal Skills 人際技能",
+    "trait_en": "Assertiveness",
+    "trait_zh": "自信表達",
+    "pole_low": "Passive",
+    "pole_high": "Assertive",
+    "levels": 7,
+    "descriptions": [
+      "Completely passive; cannot express needs",
+      "Very passive; rarely speaks up",
+      "Somewhat passive; hesitant to assert",
+      "Balanced; appropriately assertive",
+      "Assertive; confidently expresses needs",
+      "Very assertive; strong self-advocacy",
+      "Aggressive; overpowers others"
+    ],
+    "healthy_range": "4-5"
+  },
+  {
+    "domain": "Interpersonal Skills 人際技能",
+    "trait_en": "Conflict Resolution",
+    "trait_zh": "衝突解決",
+    "pole_low": "Conflict-Avoidant",
+    "pole_high": "Skilled Resolver",
+    "levels": 5,
+    "descriptions": [
+      "Avoids all conflict; issues never resolved",
+      "Poor at conflict; escalates or withdraws",
+      "Adequate; resolves some conflicts",
+      "Skilled at resolution; handles conflicts well",
+      "Master mediator; resolves all conflicts constructively"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Interpersonal Skills 人際技能",
+    "trait_en": "Active Listening",
+    "trait_zh": "積極聆聽",
+    "pole_low": "Poor Listener",
+    "pole_high": "Excellent Listener",
+    "levels": 5,
+    "descriptions": [
+      "Never listens; completely self-absorbed",
+      "Poor listener; interrupts and dismisses",
+      "Adequate listener; hears main points",
+      "Good listener; attentive and understanding",
+      "Exceptional listener; deeply attuned"
+    ],
+    "healthy_range": "4-5"
+  },
+  {
+    "domain": "Positive Psychology 正向心理",
+    "trait_en": "Resilience",
+    "trait_zh": "韌性",
+    "pole_low": "Fragile",
+    "pole_high": "Resilient",
+    "levels": 5,
+    "descriptions": [
+      "Completely fragile; broken by minor setbacks",
+      "Low resilience; struggles to recover",
+      "Moderate resilience; eventually bounces back",
+      "Resilient; recovers well from adversity",
+      "Exceptionally resilient; thrives through challenges"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Positive Psychology 正向心理",
+    "trait_en": "Grit",
+    "trait_zh": "堅毅",
+    "pole_low": "Gives Up",
+    "pole_high": "Perseverant",
+    "levels": 5,
+    "descriptions": [
+      "No grit; abandons all long-term goals",
+      "Low grit; gives up when challenged",
+      "Moderate grit; persists with some goals",
+      "Gritty; sustains effort over years",
+      "Exceptional grit; unwavering long-term commitment"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Positive Psychology 正向心理",
+    "trait_en": "Adaptability",
+    "trait_zh": "適應力",
+    "pole_low": "Rigid",
+    "pole_high": "Adaptable",
+    "levels": 5,
+    "descriptions": [
+      "Completely rigid; cannot handle any change",
+      "Inflexible; struggles with change",
+      "Moderately adaptable; adjusts eventually",
+      "Adaptable; thrives in changing circumstances",
+      "Exceptionally flexible; welcomes all change"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Positive Psychology 正向心理",
+    "trait_en": "Mindfulness",
+    "trait_zh": "正念",
+    "pole_low": "Mindless",
+    "pole_high": "Present",
+    "levels": 5,
+    "descriptions": [
+      "Completely mindless; never present",
+      "Often distracted; lost in thoughts",
+      "Somewhat mindful; occasionally present",
+      "Mindful; regularly present and aware",
+      "Exceptionally mindful; always fully present"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Work & Achievement 工作與成就",
+    "trait_en": "Responsibility",
+    "trait_zh": "責任感",
+    "pole_low": "Irresponsible",
+    "pole_high": "Responsible",
+    "levels": 5,
+    "descriptions": [
+      "Completely irresponsible; avoids all accountability",
+      "Often irresponsible; shirks duties",
+      "Generally responsible; fulfills most obligations",
+      "Highly responsible; reliable and accountable",
+      "Exceptionally responsible; beyond what's required"
+    ],
+    "healthy_range": "4-5"
+  },
+  {
+    "domain": "Work & Achievement 工作與成就",
+    "trait_en": "Reliability",
+    "trait_zh": "可靠性",
+    "pole_low": "Unreliable",
+    "pole_high": "Dependable",
+    "levels": 5,
+    "descriptions": [
+      "Completely unreliable; never keeps promises",
+      "Often unreliable; breaks commitments",
+      "Generally reliable; usually follows through",
+      "Highly reliable; consistently dependable",
+      "Exceptionally dependable; rock-solid reliability"
+    ],
+    "healthy_range": "4-5"
+  },
+  {
+    "domain": "Work & Achievement 工作與成就",
+    "trait_en": "Initiative",
+    "trait_zh": "主動性",
+    "pole_low": "Passive",
+    "pole_high": "Proactive",
+    "levels": 5,
+    "descriptions": [
+      "Never takes initiative; waits to be told",
+      "Rarely proactive; needs direction",
+      "Sometimes takes initiative; balanced",
+      "Proactive; anticipates and acts",
+      "Exceptional initiative; always ahead"
+    ],
+    "healthy_range": "3-4"
+  },
+  {
+    "domain": "Work & Achievement 工作與成就",
+    "trait_en": "Ambition",
+    "trait_zh": "抱負",
+    "pole_low": "Unambitious",
+    "pole_high": "Ambitious",
+    "levels": 7,
+    "descriptions": [
+      "No ambition; content with minimal achievement",
+      "Low ambition; few goals",
+      "Modest ambition; some aspirations",
+      "Balanced ambition; healthy goals",
+      "Ambitious; strives for excellence",
+      "Highly ambitious; driven to succeed",
+      "Excessively ambitious; sacrifices everything"
+    ],
+    "healthy_range": "4-5"
+  },
+  {
+    "domain": "Moral & Ethical 道德與倫理",
+    "trait_en": "Integrity",
+    "trait_zh": "正直",
+    "pole_low": "Corrupt",
+    "pole_high": "Principled",
+    "levels": 5,
+    "descriptions": [
+      "No integrity; completely corrupt",
+      "Low integrity; frequently compromises values",
+      "Moderate integrity; generally honest",
+      "High integrity; strong moral principles",
+      "Unwavering integrity; absolutely principled"
+    ],
+    "healthy_range": "4-5"
+  },
+  {
+    "domain": "Moral & Ethical 道德與倫理",
+    "trait_en": "Trustworthiness",
+    "trait_zh": "誠信",
+    "pole_low": "Untrustworthy",
+    "pole_high": "Trustworthy",
+    "levels": 5,
+    "descriptions": [
+      "Completely untrustworthy; betrays all trust",
+      "Often untrustworthy; unreliable",
+      "Generally trustworthy; occasional lapses",
+      "Highly trustworthy; earns trust easily",
+      "Absolutely trustworthy; never betrays"
+    ],
+    "healthy_range": "4-5"
+  },
+  {
+    "domain": "Moral & Ethical 道德與倫理",
+    "trait_en": "Respect for Others",
+    "trait_zh": "尊重他人",
+    "pole_low": "Disrespectful",
+    "pole_high": "Respectful",
+    "levels": 5,
+    "descriptions": [
+      "Completely disrespectful; demeans others",
+      "Often disrespectful; dismissive",
+      "Generally respectful; occasional rudeness",
+      "Highly respectful; honors all people",
+      "Profoundly respectful; reveres human dignity"
+    ],
+    "healthy_range": "4-5"
+  }
+];
+
+        // State management
+        let currentAssessment = {};
+        let allExpanded = false;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            loadSavedAssessment();
+            populateDomainFilter();
+            renderAssessment();
+            setupEventListeners();
+            updateProgress();
+        }
+
+        function populateDomainFilter() {
+            const domains = [...new Set(SPECTRUMS_DATA.map(s => s.domain))];
+            const select = document.getElementById('domainFilter');
+            domains.forEach(domain => {
+                const option = document.createElement('option');
+                option.value = domain;
+                option.textContent = domain;
+                select.appendChild(option);
+            });
+        }
+
+        function renderAssessment() {
+            const container = document.getElementById('assessmentContainer');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const domainFilter = document.getElementById('domainFilter').value;
+
+            // Group by domain
+            const grouped = {};
+            SPECTRUMS_DATA.forEach(spectrum => {
+                if (domainFilter && spectrum.domain !== domainFilter) return;
+                if (searchTerm && !spectrum.trait_en.toLowerCase().includes(searchTerm) && 
+                    !spectrum.trait_zh.includes(searchTerm)) return;
+
+                if (!grouped[spectrum.domain]) {
+                    grouped[spectrum.domain] = [];
+                }
+                grouped[spectrum.domain].push(spectrum);
+            });
+
+            container.innerHTML = '';
+            Object.entries(grouped).forEach(([domain, spectrums]) => {
+                const section = createDomainSection(domain, spectrums);
+                container.appendChild(section);
+            });
+        }
+
+        function createDomainSection(domain, spectrums) {
+            const section = document.createElement('div');
+            section.className = 'domain-section';
+
+            const header = document.createElement('div');
+            header.className = 'domain-header';
+            header.innerHTML = `
+                <h2>${domain}</h2>
+                <span class="toggle-icon">▼</span>
+            `;
+            header.onclick = () => toggleDomain(section);
+
+            const content = document.createElement('div');
+            content.className = 'domain-content';
+
+            spectrums.forEach(spectrum => {
+                const traitItem = createTraitItem(spectrum);
+                content.appendChild(traitItem);
+            });
+
+            section.appendChild(header);
+            section.appendChild(content);
+
+            return section;
+        }
+
+        function createTraitItem(spectrum) {
+            const item = document.createElement('div');
+            item.className = 'trait-item';
+
+            const traitKey = `${spectrum.domain}__${spectrum.trait_en}`;
+            const currentValue = currentAssessment[traitKey] || null;
+
+            item.innerHTML = `
+                <div class="trait-header">
+                    <div class="trait-name">
+                        <h3>${spectrum.trait_en}</h3>
+                        <div class="chinese">${spectrum.trait_zh}</div>
+                    </div>
+                </div>
+                <div class="spectrum-poles">
+                    <span class="pole-low">◀ ${spectrum.pole_low}</span>
+                    <span class="pole-high">${spectrum.pole_high} ▶</span>
+                </div>
+                <div class="rating-container">
+                    <div class="rating-options" id="rating_${traitKey.replace(/[^a-zA-Z0-9]/g, '_')}">
+                        ${createRatingOptions(spectrum, traitKey, currentValue)}
+                    </div>
+                    <div class="level-description" id="desc_${traitKey.replace(/[^a-zA-Z0-9]/g, '_')}">
+                        ${currentValue ? spectrum.descriptions[currentValue - 1] : '請選擇一個等級 Please select a level'}
+                    </div>
+                    <div class="healthy-range-indicator">
+                        ✓ 健康範圍 Healthy Range: Level ${spectrum.healthy_range}
+                    </div>
+                </div>
+            `;
+
+            return item;
+        }
+
+        function createRatingOptions(spectrum, traitKey, currentValue) {
+            const healthyRange = spectrum.healthy_range.split('-').map(n => parseInt(n.trim()));
+            const minHealthy = Math.min(...healthyRange);
+            const maxHealthy = Math.max(...healthyRange);
+
+            let html = '';
+            for (let i = 1; i <= spectrum.levels; i++) {
+                const isHealthy = i >= minHealthy && i <= maxHealthy;
+                const checked = currentValue === i ? 'checked' : '';
+                const healthyClass = isHealthy ? 'healthy' : '';
+                const safeKey = traitKey.replace(/[^a-zA-Z0-9]/g, '_');
+
+                html += `
+                    <div class="rating-option">
+                        <input type="radio" 
+                               id="rating_${safeKey}_${i}" 
+                               name="rating_${safeKey}" 
+                               value="${i}" 
+                               ${checked}
+                               onchange="handleRatingChange('${traitKey}', ${i}, ${spectrum.levels}, '${spectrum.descriptions[i-1]}')">
+                        <label for="rating_${safeKey}_${i}" class="rating-label ${healthyClass}">
+                            ${i}
+                        </label>
+                    </div>
+                `;
+            }
+            return html;
+        }
+
+        function handleRatingChange(traitKey, value, totalLevels, description) {
+            currentAssessment[traitKey] = value;
+
+            // Update description
+            const safeKey = traitKey.replace(/[^a-zA-Z0-9]/g, '_');
+            const descElement = document.getElementById(`desc_${safeKey}`);
+            if (descElement) {
+                descElement.textContent = description;
+                descElement.classList.add('fade-in');
+            }
+
+            updateProgress();
+            saveToLocalStorage();
+        }
+
+        function toggleDomain(section) {
+            const content = section.querySelector('.domain-content');
+            const icon = section.querySelector('.toggle-icon');
+
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.remove('open');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('open');
+            }
+        }
+
+        function toggleAll() {
+            allExpanded = !allExpanded;
+            document.querySelectorAll('.domain-content').forEach(content => {
+                if (allExpanded) {
+                    content.classList.add('open');
+                    content.parentElement.querySelector('.toggle-icon').classList.add('open');
+                } else {
+                    content.classList.remove('open');
+                    content.parentElement.querySelector('.toggle-icon').classList.remove('open');
+                }
+            });
+        }
+
+        function updateProgress() {
+            const total = SPECTRUMS_DATA.length;
+            const completed = Object.keys(currentAssessment).length;
+            const percentage = Math.round((completed / total) * 100);
+
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = `${completed}/${total} (${percentage}%)`;
+
+            updateSummary();
+        }
+
+        function updateSummary() {
+            let healthy = 0, caution = 0, alert = 0;
+
+            SPECTRUMS_DATA.forEach(spectrum => {
+                const traitKey = `${spectrum.domain}__${spectrum.trait_en}`;
+                const value = currentAssessment[traitKey];
+
+                if (!value) return;
+
+                const healthyRange = spectrum.healthy_range.split('-').map(n => parseInt(n.trim()));
+                const minHealthy = Math.min(...healthyRange);
+                const maxHealthy = Math.max(...healthyRange);
+
+                if (value >= minHealthy && value <= maxHealthy) {
+                    healthy++;
+                } else if (Math.abs(value - minHealthy) <= 1 || Math.abs(value - maxHealthy) <= 1) {
+                    caution++;
+                } else {
+                    alert++;
+                }
+            });
+
+            document.getElementById('healthyCount').textContent = healthy;
+            document.getElementById('cautionCount').textContent = caution;
+            document.getElementById('alertCount').textContent = alert;
+        }
+
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', renderAssessment);
+            document.getElementById('domainFilter').addEventListener('change', renderAssessment);
+        }
+
+        function saveToLocalStorage() {
+            const data = {
+                assessment: currentAssessment,
+                date: new Date().toISOString(),
+                timestamp: Date.now()
+            };
+            localStorage.setItem('currentAssessment', JSON.stringify(data));
+        }
+
+        function loadSavedAssessment() {
+            const saved = localStorage.getItem('currentAssessment');
+            if (saved) {
+                const data = JSON.parse(saved);
+                currentAssessment = data.assessment || {};
+            }
+        }
+
+        function saveAssessment() {
+            const date = new Date().toISOString().split('T')[0];
+            const key = `assessment_${date}`;
+
+            const data = {
+                assessment: currentAssessment,
+                date: date,
+                timestamp: Date.now()
+            };
+
+            localStorage.setItem(key, JSON.stringify(data));
+            alert(`評估已儲存！\nAssessment saved for ${date}`);
+        }
+
+        function exportCSV() {
+            let csv = 'Domain,Trait (EN),Trait (ZH),Rating,Description,Healthy Range,Status\n';
+
+            SPECTRUMS_DATA.forEach(spectrum => {
+                const traitKey = `${spectrum.domain}__${spectrum.trait_en}`;
+                const value = currentAssessment[traitKey];
+
+                if (!value) return;
+
+                const description = spectrum.descriptions[value - 1];
+                const healthyRange = spectrum.healthy_range.split('-').map(n => parseInt(n.trim()));
+                const minHealthy = Math.min(...healthyRange);
+                const maxHealthy = Math.max(...healthyRange);
+
+                let status = 'Needs Work';
+                if (value >= minHealthy && value <= maxHealthy) {
+                    status = 'Healthy';
+                } else if (Math.abs(value - minHealthy) <= 1 || Math.abs(value - maxHealthy) <= 1) {
+                    status = 'Caution';
+                }
+
+                csv += `"${spectrum.domain}","${spectrum.trait_en}","${spectrum.trait_zh}",${value},"${description}","${spectrum.healthy_range}","${status}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `personality_assessment_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        }
+    </script>
+</body>
+</html>
